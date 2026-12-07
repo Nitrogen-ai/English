@@ -8,7 +8,7 @@
   Live-Abfrage mit Abstimmkarten (wie Plickers, aber eigene Karten und eigene Kamera).
   Alles offline in dieser einen Datei. Kamera: Laptop-Webcam, externe Webcam oder iPhone (Continuity Camera).
   Karten: abstimmkarten-1-40.html drucken. Kartennummer = Nummer in der Kursliste (wie bei Plickers).
-  Daten (Fragen, Kurse) stehen im Block "var QUIZ". Erkennung: js-aruco2 (MIT/BSD), Marker 1–16 aus AprilTag 16h5 (BSD), 17–40 ergänzt.
+  Daten (Fragen, Kurse) stehen im Block "var QUIZ". Direktlink zu einer Frage: datei.html#q=3 (optional &kurs=Name). Erkennung: js-aruco2 (MIT/BSD), Marker 1–16 aus AprilTag 16h5 (BSD), 17–40 ergänzt.
 -->
 <style>
 :root {
@@ -2416,6 +2416,17 @@ var QUIZ = {
   window.addEventListener("resize", function () { drawOverlay(null); });
   renderCourses();
   listCameras();
+  /* Direktlink: …html#q=5 öffnet Frage 5; bei nur einem Kurs (oder #kurs=Name) gleich im Kurs */
+  function fromHash() {
+    var h = new URLSearchParams(location.hash.slice(1)), n = parseInt(h.get("q"), 10), ks = Object.keys(COURSES);
+    if (!(n >= 1 && n <= QUIZ.questions.length)) return;
+    var k = h.get("kurs") && COURSES[h.get("kurs")] ? h.get("kurs") : (course || (ks.length === 1 ? ks[0] : null));
+    if (!k) { toast("Kurs wählen, dann Frage " + n); return; }
+    if (course !== k) openCourse(k);
+    if (n - 1 !== qi) go(n - 1);
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
 })();
 </script>
 </body>
