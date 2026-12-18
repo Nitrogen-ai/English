@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After Sugar Man · Your brain under construction</title>
+<style>
+  :root {
+    --a: #667eea; --b: #764ba2; --ink: #2c3250; --soft: #646b8a; --line: #e6e8f2;
+    --tint: #f3f4fb; --yes: #1c8a6e; --no: #c0392b; --warn: #d9822b;
+    --walnut: #8a5a2b; --olive: #6b8e23; --fish: #2a7fb8; --flax: #c49a3a; --myelin: #f4d58d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: linear-gradient(135deg, var(--a), var(--b)); padding: 12px; }
+  button { font: inherit; color: inherit; }
+  .shell { max-width: 1400px; min-height: calc(100vh - 24px); margin: 0 auto; background: rgba(255,255,255,.97); border-radius: 18px; box-shadow: 0 20px 40px rgba(0,0,0,.15); display: flex; flex-direction: column; overflow: hidden; }
+  nav { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); overflow-x: auto; flex: none; scrollbar-width: none; position: sticky; top: 0; background: #fff; z-index: 5; }
+  nav::-webkit-scrollbar { display: none; }
+  nav button { flex: none; border: 0; background: var(--tint); color: var(--soft); border-radius: 999px; padding: 7px 13px; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  nav button.on { background: linear-gradient(45deg, var(--a), var(--b)); color: #fff; }
+  main { flex: 1; padding: 20px 28px 30px; }
+  .page { display: none; }
+  .page.on { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .ref { display: inline-block; background: linear-gradient(45deg, var(--a), var(--b)); color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: .9rem; }
+  h1 { font-size: 1.9rem; line-height: 1.15; margin: 8px 0 4px; }
+  h2 { font-size: 1.25rem; margin: 18px 0 8px; }
+  h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .sub { color: var(--soft); font-size: 1.08rem; margin-bottom: 14px; max-width: 900px; }
+  p, li { line-height: 1.5; font-size: 1.02rem; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .card { background: #fff; border: 2px solid #f0f0f0; border-top: 4px solid var(--a); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  .card.green { border-top-color: var(--yes); } .card.red { border-top-color: var(--no); } .card.orange { border-top-color: var(--warn); }
+  .quote { font-style: italic; font-size: 1.15rem; border-left: 5px solid var(--b); padding: 6px 14px; margin: 10px 0; background: var(--tint); border-radius: 0 10px 10px 0; }
+  .tag { display: inline-block; font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 4px; }
+  .t-human { background: #e3f4ee; color: var(--yes); } .t-animal { background: #fdf0e1; color: var(--warn); } .t-review { background: #ece9f8; color: var(--b); }
+  .w { border-bottom: 2px dotted var(--a); cursor: help; position: relative; }
+  .w:hover::after, .w:focus::after { content: attr(data-de); position: absolute; left: 0; top: 1.5em; background: var(--ink); color: #fff; font-size: .85rem; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 9; font-style: normal; }
+  .btn { border: 0; background: linear-gradient(45deg, var(--a), var(--b)); color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--a); border: 2px solid var(--a); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .box { background: var(--tint); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+  .note { font-size: .88rem; color: var(--soft); }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+
+  /* brain timeline */
+  .brainwrap { display: grid; grid-template-columns: minmax(300px, 1.3fr) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .brainwrap { grid-template-columns: 1fr; } }
+  input[type=range] { width: 100%; accent-color: var(--b); height: 28px; }
+  .agebig { font-size: 2.4rem; font-weight: 800; color: var(--b); }
+  .region-list li { list-style: none; display: flex; gap: 8px; align-items: center; margin: 5px 0; }
+  .bar { flex: 1; height: 12px; background: #eee; border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--a), var(--b)); }
+
+  /* race */
+  .lane { margin: 8px 0 14px; }
+  .lane-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px; }
+  .lane-time { font-variant-numeric: tabular-nums; color: var(--soft); }
+
+  /* builder */
+  .builder { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .builder { grid-template-columns: 1fr; } }
+  .food { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .food button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; }
+  .food button:hover { border-color: var(--a); }
+  .food .emo { font-size: 1.8rem; }
+  .food b { display: block; margin-top: 2px; }
+  .food small { color: var(--soft); }
+  .meter { display: flex; gap: 6px; margin: 8px 0; }
+  .meter span { flex: 1; text-align: center; font-size: .8rem; font-weight: 700; padding: 6px 4px; border-radius: 8px; background: #eee; color: var(--soft); }
+  .meter span.ok { background: #e3f4ee; color: var(--yes); }
+  .log { font-size: .92rem; min-height: 3.2em; background: #fff; border: 2px dashed var(--line); border-radius: 10px; padding: 8px 12px; }
+
+  /* evidence */
+  .ev { cursor: pointer; }
+  .ev .more { display: none; margin-top: 8px; font-size: .95rem; }
+  .ev.open .more { display: block; }
+  .ev .hint { font-size: .82rem; color: var(--a); font-weight: 700; margin-top: 6px; }
+  .strength { display: flex; gap: 3px; margin: 6px 0; align-items: center; font-size: .8rem; color: var(--soft); }
+  .strength i { width: 14px; height: 8px; border-radius: 3px; background: #e5e5e5; }
+  .strength i.f { background: var(--b); }
+
+  /* quiz */
+  .q { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .q .opts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .q .opts button { border: 2px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  .q.done .opts button { cursor: default; }
+  .q .opts button.right { background: #e3f4ee; border-color: var(--yes); color: var(--yes); }
+  .q .opts button.wrong { background: #fbe9e7; border-color: var(--no); color: var(--no); }
+  .q .why { display: none; margin-top: 8px; font-size: .95rem; }
+  .q.done .why { display: block; }
+
+  .refs li { margin: 0 0 8px 20px; font-size: .93rem; }
+  .refs a { color: var(--a); }
+  textarea { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav id="nav"></nav>
+<main>
+
+<!-- 1 FILM -->
+<section class="page" data-t="1 · From the film">
+  <span class="ref">After viewing · Searching for Sugar Man</span>
+  <h1>Sugar Man, your brain and the years under 18</h1>
+  <p class="sub">The film is about music, apartheid and a mystery. But one of Rodriguez&rsquo;s most famous songs, &ldquo;Sugar Man&rdquo;, is about something else: a <span class="w" tabindex="0" data-de="Drogendealer">drug dealer</span> on the streets of Detroit.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>🎸 The song</h3>
+      <p>Rodriguez watched life in the poor parts of Detroit and wrote about what he saw. In &ldquo;Sugar Man&rdquo; a person waits for the dealer to bring drugs that promise to make everything feel better. Many listeners hear it as a sad and honest picture, not as an advertisement.</p>
+    </div>
+    <div class="card">
+      <h3>📻 The scratched record</h3>
+      <p>In South Africa the state broadcaster <span class="w" tabindex="0" data-de="zensierte">censored</span> the album. The film shows a record with a song scratched so it could not be played on the radio. Lyrics about drugs and sex were one of the reasons.</p>
+    </div>
+    <div class="card">
+      <h3>🧑‍🎤 The fans were your age</h3>
+      <div class="quote">&ldquo;You&rsquo;re 16, 17 years old and you&rsquo;ve got something that&rsquo;s banned. It was absolutely perfect.&rdquo;</div>
+      <p>Something forbidden feels exciting when you are a teenager. That feeling is real, and brain research can explain it.</p>
+    </div>
+    <div class="card">
+      <h3>💀 The rumours</h3>
+      <p>In the film people believed stories that Rodriguez died on stage, or of a <span class="w" tabindex="0" data-de="Überdosis">drug overdose</span>. They were wrong. On this page we do the opposite of rumours: we check what <b>scientific studies</b> really say.</p>
+    </div>
+  </div>
+  <div class="box">
+    <h3>🇩🇪 Why this matters here</h3>
+    <p>Since April 2024 cannabis is legal for adults in Germany, but <b>not for people under 18</b>. Why does the law draw the line at 18? The short answer: <b>your brain is still under construction</b>, especially its &ldquo;cables&rdquo;. Click through the tabs to find out what that means.</p>
+  </div>
+  <p class="note">Tip: words with a dotted line show a German translation when you hover over them or tap them.</p>
+</section>
+
+<!-- 2 CONSTRUCTION -->
+<section class="page" data-t="2 · Brain under construction">
+  <span class="ref">Step 2</span>
+  <h1>Your brain is a building site until about 25</h1>
+  <p class="sub">Brain scans of thousands of children and teenagers show that the brain does not grow up all at once. It matures <b>from the back to the front</b>. The front part, which plans and controls <span class="w" tabindex="0" data-de="Impulse">impulses</span>, finishes last.</p>
+  <div class="brainwrap">
+    <div>
+      <svg id="brain" viewBox="0 0 520 360" role="img" aria-label="Side view of a brain, regions fill up with age">
+        <defs>
+          <clipPath id="bclip"><path d="M90 200 C 60 120, 130 40, 250 40 C 380 38, 470 100, 465 190 C 462 240, 430 270, 380 275 L 330 300 C 300 310, 270 300, 255 285 C 220 290, 160 285, 120 260 C 95 245, 90 225, 90 200 Z"/></clipPath>
+        </defs>
+        <g clip-path="url(#bclip)" id="regions"></g>
+        <path d="M90 200 C 60 120, 130 40, 250 40 C 380 38, 470 100, 465 190 C 462 240, 430 270, 380 275 L 330 300 C 300 310, 270 300, 255 285 C 220 290, 160 285, 120 260 C 95 245, 90 225, 90 200 Z" fill="none" stroke="#2c3250" stroke-width="4"/>
+        <path d="M345 300 C 350 320, 345 340, 335 355" stroke="#2c3250" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <text x="70" y="30" font-size="15" font-weight="700" fill="#646b8a">◀ FRONT (forehead)</text>
+        <text x="350" y="30" font-size="15" font-weight="700" fill="#646b8a">BACK ▶</text>
+      </svg>
+      <div class="row" style="justify-content:space-between"><span class="agebig" id="ageOut">Age 6</span><button class="btn ghost" id="agePlay">▶ Play 6 → 25</button></div>
+      <input type="range" id="age" min="6" max="25" value="6" aria-label="age">
+      <p class="note">Simplified picture based on Gogtay et al. 2004 (PNAS) and Lebel &amp; Beaulieu 2011 (J Neurosci). Fuller colour = more mature. Each region also has its name written on it.</p>
+    </div>
+    <div>
+      <ul class="region-list" id="rlist"></ul>
+      <div class="box" id="ageText"></div>
+    </div>
+  </div>
+  <h2>Two big jobs happen during the teenage years</h2>
+  <div class="grid">
+    <div class="card"><h3>✂️ Pruning</h3><p>Connections you <b>don&rsquo;t</b> use are cut away, like a gardener cutting a hedge. The grey matter gets thinner, and that is normal and healthy.</p></div>
+    <div class="card"><h3>🧵 Myelination</h3><p>Connections you <b>do</b> use get wrapped in <b>myelin</b>, a fatty insulation. The white matter keeps growing until your mid twenties. This is where learning becomes <b>fast and automatic</b>.</p></div>
+    <div class="card orange"><h3>⚠️ Why that matters</h3><p>A building site is the place where you can do the most damage, because nothing is finished yet. Substances that disturb the &ldquo;construction signals&rdquo; have a bigger effect at 15 than at 35.</p></div>
+  </div>
+</section>
+
+<!-- 3 THE CABLE -->
+<section class="page" data-t="3 · The cable race">
+  <span class="ref">Step 3</span>
+  <h1>A nerve cell is a cable. Myelin is the insulation.</h1>
+  <p class="sub">A signal travels along the long arm of a nerve cell, the <span class="w" tabindex="0" data-de="Axon (Nervenfaser)">axon</span>. Without insulation it crawls. With myelin it <b>jumps</b> from gap to gap (the gaps are called nodes). Press &ldquo;Race&rdquo; and compare.</p>
+  <div class="row"><button class="btn" id="race">▶ Race</button><span class="note">Model with simplified speeds. Real myelinated fibres can be up to about 50 to 100 times faster than thin bare fibres.</span></div>
+  <div id="lanes"></div>
+  <div class="grid">
+    <div class="card"><h3>🐌 Lane 1: bare cable</h3><p>A young child&rsquo;s fibre before myelination. It works, but slowly, and the signal loses energy on the way.</p></div>
+    <div class="card green"><h3>⚡ Lane 2: well-built myelin</h3><p>Thick, even wraps, built by practice, sleep and good fats. The signal jumps. This is how skills become automatic: reading fast, playing guitar, speaking English without thinking.</p></div>
+    <div class="card red"><h3>🚧 Lane 3: construction disturbed</h3><p>Thinner, uneven or missing wraps. Studies of teenagers who use cannabis or drink a lot regularly found <b>weaker white matter</b> in brain scans. The picture is a simplification of those results (see tab 5).</p></div>
+  </div>
+</section>
+
+<!-- 4 BUILD -->
+<section class="page" data-t="4 · Build the insulation">
+  <span class="ref">Step 4</span>
+  <h1>Build your own myelin</h1>
+  <p class="sub">Myelin is made by helper cells called <span class="w" tabindex="0" data-de="Oligodendrozyten">oligodendrocytes</span>. They wrap their membrane around the axon again and again. Dry myelin is about <b>70 to 80 % fat</b> (lipids). So a builder needs three things: <b>material</b>, <b>an order</b> and <b>time</b>.</p>
+  <div class="builder">
+    <div>
+      <svg id="axon" viewBox="0 0 640 300" role="img" aria-label="Axon with myelin wraps"></svg>
+      <div class="meter"><span id="m-mat">🧱 Material 0/4</span><span id="m-use">🎯 Practice 0/3</span><span id="m-sleep">😴 Sleep 0/2</span></div>
+      <div class="log" id="blog">Choose food to deliver building material, then practise and sleep.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="bPractice">🎸 Practise a skill</button>
+        <button class="btn" id="bSleep">😴 Sleep</button>
+        <button class="btn ghost" id="bThc" style="border-color:var(--no);color:var(--no)">🚧 THC on the building site</button>
+        <button class="btn ghost" id="bReset">↺ Start again</button>
+      </div>
+    </div>
+    <div>
+      <h3>🧱 Deliver building material</h3>
+      <div class="food" id="food"></div>
+      <div class="box" id="fatZoom">
+        <h3>🔬 Zoom into one wrap</h3>
+        <svg id="lipid" viewBox="0 0 360 172" role="img" aria-label="Fat molecules in the myelin membrane"></svg>
+        <p class="note" id="lipidNote">Each myelin wrap is a double layer of fat molecules. <b>Unsaturated</b> fatty acids have a <b>kink</b> in their tail (drawn bent). The kinks keep the membrane flexible.</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card green"><h3>🌰 Praise the walnut</h3><p>Walnuts, linseed and rapeseed oil bring <b>omega-3</b> (ALA). Oily fish brings <b>DHA</b>, the omega-3 that is especially rich in brain membranes. Olive oil brings <b>oleic acid</b>, an unsaturated fat that is one of the most common fatty acids in myelin itself.</p></div>
+    <div class="card"><h3>🎯 Practice gives the order</h3><p>Myelin is built where signals actually run. Piano practice in childhood (Bengtsson 2005), learning to juggle (Scholz 2009) and new motor skills in mice (McKenzie 2014) all changed white matter. <b>Use it, and it gets wrapped.</b></p></div>
+    <div class="card orange"><h3>🤔 Be honest</h3><p>Food is <b>material</b>, not magic. A walnut cannot repair damage or make you a genius. The brain also makes much of its own fat, for example cholesterol (Saher 2005). Material, practice and sleep only work <b>together</b>.</p></div>
+  </div>
+</section>
+
+<!-- 5 EVIDENCE -->
+<section class="page" data-t="5 · The evidence">
+  <span class="ref">Step 5</span>
+  <h1>What do studies really show about THC under 18?</h1>
+  <p class="sub">THC is the substance in cannabis that makes people &ldquo;high&rdquo;. It works because your brain has its own signal system with the same receptors (<b>CB1</b>, the endocannabinoid system). During the teenage years this system helps to <b>steer pruning and myelination</b>. THC sends a louder, longer and wrongly timed signal into this system. Click a card to see the details.</p>
+  <div class="row" style="margin-bottom:10px"><span class="tag t-human">human study</span><span class="tag t-animal">animal study</span><span class="tag t-review">review / meta-analysis</span><span class="note">Bars show how strong the evidence is for <b>cause and effect</b> (our rating, not the authors&rsquo;).</span></div>
+  <div class="grid" id="evidence" style="align-items:start"></div>
+  <div class="box">
+    <h3>🕵️ Fact-checker&rsquo;s rule (like in the film)</h3>
+    <p>Most human studies are <b>observational</b>: they compare people who use with people who don&rsquo;t. Then other things (stress, poverty, alcohol, genes) could also play a role. That is why the <b>animal studies</b> matter: there scientists can give THC to one group and not to the other. When both kinds of studies point in the <b>same direction</b>, and when <b>earlier start and more use</b> go together with <b>bigger changes</b>, scientists take the risk very seriously.</p>
+  </div>
+</section>
+
+<!-- 6 CHECK -->
+<section class="page" data-t="6 · Check yourself">
+  <span class="ref">Step 6</span>
+  <h1>Fact or rumour?</h1>
+  <p class="sub">Decide, then read the explanation.</p>
+  <div id="quiz"></div>
+  <p class="note" id="score"></p>
+</section>
+
+<!-- 7 YOUR TURN -->
+<section class="page" data-t="7 · Your turn">
+  <span class="ref">Step 7</span>
+  <h1>Your turn: an answer song to &ldquo;Sugar Man&rdquo;</h1>
+  <p class="sub">Rodriguez described the street. Now you answer him, with what you know about the brain under construction.</p>
+  <div class="grid">
+    <div class="card"><h3>✍️ Option A · A verse</h3><p>Write 4 to 8 lines as a reply to the Sugar Man. Use at least <b>three</b> of these words: <i>myelin, under construction, cable, insulation, wrap, connection, walnut, wait until</i>.</p></div>
+    <div class="card"><h3>📨 Option B · A message</h3><p>A 15-year-old fan in Cape Town, 1975, writes to you about the song. Write back (80 to 120 words). Explain myelin in simple words and give one piece of advice.</p></div>
+    <div class="card"><h3>🗣️ Option C · 60-second talk</h3><p>Explain the cable race (tab 3) to a partner in English without reading. Your partner checks: Did you mention the axon, myelin, and why age matters?</p></div>
+  </div>
+  <h2>Useful phrases</h2>
+  <div class="grid">
+    <div class="box">My brain is still under construction, so &hellip;<br>Myelin works like the insulation around a cable.<br>Signals travel faster when &hellip;</div>
+    <div class="box">Studies show / suggest that &hellip;<br>This does not prove that &hellip;, but &hellip;<br>The earlier people start, the &hellip;</div>
+    <div class="box">I&rsquo;d rather build my brain with &hellip;<br>Instead of waiting for the Sugar Man, &hellip;<br>Wait until &hellip; because &hellip;</div>
+  </div>
+  <h2>Draft</h2>
+  <textarea id="draft" placeholder="Write here. Your text stays only in this browser."></textarea>
+</section>
+
+<!-- 8 SOURCES -->
+<section class="page" data-t="Sources">
+  <span class="ref">Sources</span>
+  <h1>Scientific references</h1>
+  <p class="sub">All studies are published in peer-reviewed journals. DOI links lead to the original article.</p>
+  <h2>Brain development and myelination</h2>
+  <ol class="refs">
+    <li>Giedd, J. N. et al. (1999). Brain development during childhood and adolescence: a longitudinal MRI study. <i>Nature Neuroscience</i>, 2(10), 861–863.</li>
+    <li>Gogtay, N. et al. (2004). Dynamic mapping of human cortical development during childhood through early adulthood. <i>PNAS</i>, 101(21), 8174–8179.</li>
+    <li>Lebel, C. &amp; Beaulieu, C. (2011). Longitudinal development of human brain wiring continues from childhood into adulthood. <i>Journal of Neuroscience</i>, 31(30), 10937–10947.</li>
+    <li>Fields, R. D. (2008). White matter in learning, cognition and psychiatric disorders. <i>Trends in Neurosciences</i>, 31(7), 361–370.</li>
+    <li>Bengtsson, S. L. et al. (2005). Extensive piano practicing has regionally specific effects on white matter development. <i>Nature Neuroscience</i>, 8(9), 1148–1150.</li>
+    <li>Scholz, J. et al. (2009). Training induces changes in white-matter architecture. <i>Nature Neuroscience</i>, 12(11), 1370–1371.</li>
+    <li>McKenzie, I. A. et al. (2014). Motor skill learning requires active central myelination. <i>Science</i>, 346(6207), 318–322.</li>
+  </ol>
+  <h2>Fats and myelin</h2>
+  <ol class="refs" start="8">
+    <li>Saher, G. et al. (2005). High cholesterol level is essential for myelin membrane growth. <i>Nature Neuroscience</i>, 8(4), 468–475.</li>
+    <li>Innis, S. M. (2008). Dietary omega 3 fatty acids and the developing brain. <i>Brain Research</i>, 1237, 35–43.</li>
+  </ol>
+  <h2>Cannabis, alcohol and the adolescent brain</h2>
+  <ol class="refs" start="10">
+    <li>Albaugh, M. D. et al. (2021). Association of cannabis use during adolescence with neurodevelopment. <i>JAMA Psychiatry</i>, 78(9), 1031–1040. <a href="https://doi.org/10.1001/jamapsychiatry.2021.1258">doi:10.1001/jamapsychiatry.2021.1258</a></li>
+    <li>Orr, C. et al. (2019). Grey matter volume differences associated with extremely low levels of cannabis use in adolescence. <i>Journal of Neuroscience</i>, 39(10), 1817–1827. <a href="https://doi.org/10.1523/JNEUROSCI.3375-17.2018">doi:10.1523/JNEUROSCI.3375-17.2018</a></li>
+    <li>Zalesky, A. et al. (2012). Effect of long-term cannabis use on axonal fibre connectivity. <i>Brain</i>, 135(7), 2245–2255. <a href="https://doi.org/10.1093/brain/aws136">doi:10.1093/brain/aws136</a></li>
+    <li>Miller, M. L. et al. (2019). Adolescent exposure to Δ9-tetrahydrocannabinol alters the transcriptional trajectory and dendritic architecture of prefrontal pyramidal neurons. <i>Molecular Psychiatry</i>, 24(4), 588–600. <a href="https://doi.org/10.1038/s41380-018-0243-x">doi:10.1038/s41380-018-0243-x</a></li>
+    <li>Meier, M. H. et al. (2012). Persistent cannabis users show neuropsychological decline from childhood to midlife. <i>PNAS</i>, 109(40), E2657–E2664. <a href="https://doi.org/10.1073/pnas.1206820109">doi:10.1073/pnas.1206820109</a></li>
+    <li>Rogeberg, O. (2013). Correlations between cannabis use and IQ change in the Dunedin cohort are consistent with confounding from socioeconomic status. <i>PNAS</i>, 110(11), 4251–4254.</li>
+    <li>Gobbi, G. et al. (2019). Association of cannabis use in adolescence and risk of depression, anxiety, and suicidality in young adulthood: a systematic review and meta-analysis. <i>JAMA Psychiatry</i>, 76(4), 426–434.</li>
+    <li>Di Forti, M. et al. (2019). The contribution of cannabis use to variation in the incidence of psychotic disorder across Europe (EU-GEI). <i>The Lancet Psychiatry</i>, 6(5), 427–436.</li>
+    <li>Volkow, N. D. et al. (2014). Adverse health effects of marijuana use. <i>New England Journal of Medicine</i>, 370(23), 2219–2227. <a href="https://doi.org/10.1056/NEJMra1402309">doi:10.1056/NEJMra1402309</a></li>
+    <li>Squeglia, L. M. et al. (2015). Brain development in heavy-drinking adolescents. <i>American Journal of Psychiatry</i>, 172(6), 531–542.</li>
+  </ol>
+  <p class="note">Need help or want to talk to someone? In Germany: Nummer gegen Kummer 116 111 (free, anonymous) or your school social worker.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ---------- navigation ---------- */
+const pages = [...document.querySelectorAll('.page')];
+const nav = document.getElementById('nav');
+pages.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.textContent = p.dataset.t;
+  b.onclick = () => show(i);
+  nav.appendChild(b);
+});
+function show(i) {
+  pages.forEach((p, k) => p.classList.toggle('on', k === i));
+  [...nav.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  scrollTo(0, 0);
+  if (i === 2) drawLanes();
+}
+
+/* ---------- brain regions ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p) => { const e = document.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+// x ranges from front (left) to back (right); mature ages from Gogtay 2004 / Lebel 2011 (simplified)
+const REG = [
+  { name: 'Planning & self-control', short: 'Prefrontal', x: 60, w: 120, start: 8, end: 25, col: '#764ba2' },
+  { name: 'Movement', short: 'Motor', x: 180, w: 70, start: 4, end: 14, col: '#667eea' },
+  { name: 'Feeling & space', short: 'Parietal', x: 250, w: 100, start: 4, end: 13, col: '#4a90c2' },
+  { name: 'Seeing', short: 'Visual', x: 350, w: 130, start: 2, end: 11, col: '#2a9d8f' },
+];
+const TEMP = { name: 'Language & memory', short: 'Temporal', start: 6, end: 20, col: '#d9822b' };
+const regG = document.getElementById('regions');
+const regEls = REG.map(r => {
+  const g = el('g', {}, regG);
+  el('rect', { x: r.x, y: 30, width: r.w, height: 200, fill: '#eef0f8', stroke: '#fff', 'stroke-width': 3 }, g);
+  const f = el('rect', { x: r.x, y: 30, width: r.w, height: 200, fill: r.col, opacity: 0 }, g);
+  const t = el('text', { x: r.x + r.w / 2 + (r.short === 'Prefrontal' ? 22 : 0), y: 130, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#2c3250' }, g);
+  t.textContent = r.short;
+  return f;
+});
+const tg = el('g', {}, regG);
+el('path', { d: 'M150 230 C 200 210, 330 215, 370 240 L 370 320 L 140 320 Z', fill: '#eef0f8', stroke: '#fff', 'stroke-width': 3 }, tg);
+const tf = el('path', { d: 'M150 230 C 200 210, 330 215, 370 240 L 370 320 L 140 320 Z', fill: TEMP.col, opacity: 0 }, tg);
+const tt = el('text', { x: 255, y: 262, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#2c3250' }, tg); tt.textContent = 'Temporal';
+const ALL = [...REG, TEMP];
+const rlist = document.getElementById('rlist');
+const bars = ALL.map(r => { const li = document.createElement('li'); li.innerHTML = `<span style="width:175px">${r.name}</span><span class="bar"><i></i></span><span class="pc" style="width:52px;text-align:right;white-space:nowrap"></span>`; rlist.appendChild(li); return li; });
+const mat = (r, a) => Math.max(0.08, Math.min(1, (a - r.start) / (r.end - r.start)));
+const AGE_TXT = [
+  [6, 'At 6, seeing and moving are already well wired. The front of the brain has only just started.'],
+  [11, 'Around 11 to 12, pruning starts in earnest. Unused connections disappear, used ones get myelin.'],
+  [14, 'At 14 to 16, the <b>feeling and reward</b> system is very active, but the <b>brakes</b> in the front are not finished. Forbidden things feel extra exciting, like the banned album for the fans in the film.'],
+  [18, 'At 18 you are an adult by law, but the front of the brain is still being insulated.'],
+  [22, 'In the early twenties the long cables to the front are still getting thicker myelin.'],
+  [25, 'Around 25, the main construction work is done. The brain keeps changing for life, but more slowly.'],
+];
+const ageIn = document.getElementById('age');
+function setAge(a) {
+  document.getElementById('ageOut').textContent = 'Age ' + a;
+  REG.forEach((r, i) => regEls[i].setAttribute('opacity', mat(r, a) * .9));
+  tf.setAttribute('opacity', mat(TEMP, a) * .9);
+  ALL.forEach((r, i) => { const m = mat(r, a); bars[i].querySelector('i').style.width = m * 100 + '%'; bars[i].querySelector('.pc').textContent = Math.round(m * 100) + ' %'; });
+  let txt = AGE_TXT[0][1]; AGE_TXT.forEach(([t, s]) => { if (a >= t) txt = s; });
+  document.getElementById('ageText').innerHTML = txt;
+}
+ageIn.oninput = () => setAge(+ageIn.value);
+document.getElementById('agePlay').onclick = () => {
+  let a = 6; ageIn.value = a; setAge(a);
+  const id = setInterval(() => { a++; ageIn.value = a; setAge(a); if (a >= 25) clearInterval(id); }, 450);
+};
+setAge(6);
+
+/* ---------- cable race ---------- */
+const LANES = [
+  { key: 'bare', label: '🐌 Lane 1 · bare cable', sheath: [0,0,0,0,0,0,0,0] },
+  { key: 'good', label: '⚡ Lane 2 · well-built myelin', sheath: [1,1,1,1,1,1,1,1] },
+  { key: 'bad',  label: '🚧 Lane 3 · construction disturbed', sheath: [.5,0,.4,.6,0,.35,.5,0] },
+];
+const AX0 = 120, SEG = 92, GAP = 14, NSEG = 8;
+function drawLane(svg, L) {
+  svg.innerHTML = '';
+  el('circle', { cx: 60, cy: 50, r: 34, fill: '#c9cdf2', stroke: '#2c3250', 'stroke-width': 3 }, svg);
+  const t = el('text', { x: 60, y: 54, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, svg); t.textContent = 'cell body';
+  el('line', { x1: 94, y1: 50, x2: AX0 + NSEG * (SEG + GAP) + 10, y2: 50, stroke: '#8b8fb0', 'stroke-width': 6 }, svg);
+  L.sheath.forEach((s, i) => {
+    const x = AX0 + i * (SEG + GAP);
+    if (s > 0) {
+      const h = 10 + 22 * s;
+      el('rect', { x, y: 50 - h / 2, width: SEG, height: h, rx: h / 2, fill: '#f4d58d', stroke: '#b8902f', 'stroke-width': 2, 'stroke-dasharray': s < 1 ? '5 4' : '' }, svg);
+    }
+  });
+  const end = AX0 + NSEG * (SEG + GAP) + 10;
+  el('circle', { cx: end + 14, cy: 50, r: 12, fill: '#c9cdf2', stroke: '#2c3250', 'stroke-width': 3 }, svg);
+  const tt = el('text', { x: end + 14, y: 82, 'text-anchor': 'middle', 'font-size': 11, fill: '#646b8a' }, svg); tt.textContent = 'next cell';
+  L.dot = el('circle', { cx: 94, cy: 50, r: 9, fill: '#ffeb3b', stroke: '#e65100', 'stroke-width': 3 }, svg);
+}
+function drawLanes() {
+  const box = document.getElementById('lanes');
+  if (box.children.length) return;
+  LANES.forEach(L => {
+    const d = document.createElement('div'); d.className = 'lane';
+    d.innerHTML = `<div class="lane-head"><span>${L.label}</span><span class="lane-time">ready</span></div>`;
+    const svg = el('svg', { viewBox: '0 0 1040 100', width: '100%' }); d.appendChild(svg);
+    box.appendChild(d); L.svg = svg; L.timeEl = d.querySelector('.lane-time'); drawLane(svg, L);
+  });
+}
+// schedule: bare part costs 1 time unit per px, myelinated part costs (1-0.97*s)
+function plan(L) {
+  const pts = [{ x: 94, t: 0 }]; let t = 0, x = 94;
+  const step = (nx, cost) => { t += (nx - x) * cost; x = nx; pts.push({ x, t }); };
+  step(AX0, 1);
+  L.sheath.forEach((s, i) => { const a = AX0 + i * (SEG + GAP); step(a + SEG, s > 0 ? 1 - .95 * s : 1); step(a + SEG + GAP, 1); });
+  return pts;
+}
+document.getElementById('race').onclick = () => {
+  drawLanes();
+  const plans = LANES.map(plan), maxT = Math.max(...plans.map(p => p[p.length - 1].t));
+  const DUR = 6000, t0 = performance.now();
+  LANES.forEach(L => { L.done = false; L.timeEl.textContent = 'running …'; });
+  function frame(now) {
+    const tm = (now - t0) / DUR * maxT; let all = true;
+    LANES.forEach((L, k) => {
+      const p = plans[k], last = p[p.length - 1];
+      if (tm >= last.t) { L.dot.setAttribute('cx', last.x); if (!L.done) { L.done = true; L.timeEl.textContent = 'arrived after ' + (last.t / maxT * 6).toFixed(1) + ' s (model time)'; } return; }
+      all = false;
+      let j = 1; while (p[j].t < tm) j++;
+      const a = p[j - 1], b = p[j], f = (tm - a.t) / (b.t - a.t || 1);
+      L.dot.setAttribute('cx', a.x + (b.x - a.x) * f);
+    });
+    if (!all) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+};
+
+/* ---------- myelin builder ---------- */
+const FOODS = [
+  { id: 'walnut', emo: '🌰', name: 'Walnuts', fat: 'omega-3 (ALA)', col: '#8a5a2b', kink: 3, txt: 'Walnuts deliver ALA, a plant omega-3 fatty acid with three kinks. Your body can turn a small part of it into DHA.' },
+  { id: 'olive', emo: '🫒', name: 'Olive oil', fat: 'oleic acid (omega-9)', col: '#6b8e23', kink: 1, txt: 'Olive oil delivers oleic acid, one kink. Oleic acid is one of the most common fatty acids in myelin.' },
+  { id: 'fish', emo: '🐟', name: 'Salmon, herring', fat: 'omega-3 (DHA)', col: '#2a7fb8', kink: 6, txt: 'Oily fish delivers DHA, six kinks. It is especially rich in brain cell membranes.' },
+  { id: 'flax', emo: '🌾', name: 'Linseed, rapeseed oil', fat: 'omega-3 (ALA)', col: '#c49a3a', kink: 3, txt: 'Linseed and rapeseed oil are cheap plant sources of omega-3. Vegetarian and vegan option.' },
+  { id: 'chips', emo: '🍟', name: 'Chips & sweets', fat: 'few useful building blocks', col: '#999999', kink: 0, txt: 'Chips and sweets are not poison, but they bring lots of energy and very few of the building blocks the brain needs. Nothing gets added.' },
+];
+const B = { mat: 0, use: 0, sleep: 0, wraps: 0, thc: false, lipids: [] };
+const axon = document.getElementById('axon'), lipid = document.getElementById('lipid');
+function drawAxon() {
+  axon.innerHTML = '';
+  el('circle', { cx: 50, cy: 150, r: 38, fill: '#c9cdf2', stroke: '#2c3250', 'stroke-width': 3 }, axon);
+  const l1 = el('text', { x: 50, y: 154, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, axon); l1.textContent = 'neuron';
+  // oligodendrocyte
+  el('circle', { cx: 330, cy: 40, r: 22, fill: '#ffe9b0', stroke: '#b8902f', 'stroke-width': 3 }, axon);
+  const l2 = el('text', { x: 330, y: 16, 'text-anchor': 'middle', 'font-size': 11, fill: '#646b8a' }, axon); l2.textContent = 'oligodendrocyte (builder cell)';
+  [170, 330, 490].forEach(cx => el('path', { d: `M330 60 Q ${(330 + cx) / 2} 90 ${cx} ${150 - 14 - B.wraps * 6}`, stroke: '#b8902f', 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '4 4' }, axon));
+  el('line', { x1: 88, y1: 150, x2: 610, y2: 150, stroke: '#8b8fb0', 'stroke-width': 10 }, axon);
+  [110, 270, 430].forEach((x0, si) => {
+    for (let w = B.wraps; w >= 1; w--) {
+      const wob = B.thc ? (Math.sin(w * 2.3 + si) * 22) : 0;
+      const skip = B.thc && ((w + si) % 2 === 0);
+      if (skip) continue;
+      const h = 12 + w * 12, len = 120 + wob;
+      el('rect', { x: x0 + (140 - len) / 2, y: 150 - h / 2, width: len, height: h, rx: h / 2, fill: w % 2 ? '#f4d58d' : '#f8e3ae', stroke: '#b8902f', 'stroke-width': 1.5, 'stroke-dasharray': B.thc ? '6 4' : '' }, axon);
+    }
+    el('line', { x1: x0 + 10, y1: 150, x2: x0 + 130, y2: 150, stroke: '#8b8fb0', 'stroke-width': 10 }, axon);
+  });
+  const lab = el('text', { x: 320, y: 285, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: B.thc ? '#c0392b' : '#2c3250' }, axon);
+  lab.textContent = B.thc ? `${B.wraps} wraps, but uneven and with holes` : `${B.wraps} wraps of myelin` + (B.wraps >= 6 ? ' · fast and stable' : '');
+  ['node', 'node'].forEach((n, i) => { const t = el('text', { x: 260 + i * 160, y: 235, 'text-anchor': 'middle', 'font-size': 11, fill: '#646b8a' }, axon); t.textContent = 'node (gap)'; });
+}
+function drawLipid() {
+  lipid.innerHTML = '';
+  el('rect', { x: 0, y: 0, width: 360, height: 150, fill: '#fffaf0', rx: 10 }, lipid);
+  const L = B.lipids.slice(-12);
+  for (let i = 0; i < 12; i++) {
+    const f = L[i], x = 18 + i * 28;
+    [0, 1].forEach(side => {
+      const y = side ? 130 : 20, dir = side ? -1 : 1;
+      el('circle', { cx: x, cy: y, r: 9, fill: f ? f.col : '#ddd', stroke: '#2c3250', 'stroke-width': 1 }, lipid);
+      const kinked = f && f.kink > 0;
+      const d = kinked ? `M${x} ${y + dir * 9} l0 ${dir * 18} l${8 + Math.min(f.kink, 3) * 2} ${dir * 14} l0 ${dir * 12}` : `M${x} ${y + dir * 9} l0 ${dir * 44}`;
+      el('path', { d, stroke: f ? f.col : '#bbb', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, lipid);
+    });
+  }
+  const t = el('text', { x: 180, y: 166, 'text-anchor': 'middle', 'font-size': 12, fill: '#646b8a' }, lipid);
+  t.textContent = L.length ? 'bent tail = unsaturated fat (kink)' : 'grey = no material delivered yet';
+}
+function meter() {
+  const s = (id, txt, ok) => { const e = document.getElementById(id); e.textContent = txt; e.classList.toggle('ok', ok); };
+  s('m-mat', `🧱 Material ${Math.min(B.mat, 4)}/4`, B.mat >= 4);
+  s('m-use', `🎯 Practice ${Math.min(B.use, 3)}/3`, B.use >= 3);
+  s('m-sleep', `😴 Sleep ${Math.min(B.sleep, 2)}/2`, B.sleep >= 2);
+}
+function say(h) { document.getElementById('blog').innerHTML = h; }
+function tryWrap() {
+  // a new wrap needs one unit of each: material, practice (the order) and sleep (construction time)
+  if (B.mat > 0 && B.use > 0 && B.sleep > 0 && B.wraps < 8) {
+    B.mat--; B.use--; B.sleep--; B.wraps++;
+    say(B.thc ? '🚧 A wrap was built, but the confused signals make it uneven.' : `✅ Material + practice + sleep = <b>a new wrap</b> (${B.wraps}). The signal gets faster.`);
+    if (B.wraps === 8) say('🏁 Eight even wraps. This connection is now fast and automatic. That is what learning looks like in white matter.');
+  }
+  meter(); drawAxon();
+}
+const foodBox = document.getElementById('food');
+FOODS.forEach(f => {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="emo">${f.emo}</span><b>${f.name}</b><small>${f.fat}</small>`;
+  b.onclick = () => {
+    if (f.kink === 0) { say('🍟 ' + f.txt); return; }
+    B.mat++; B.lipids.push(f); drawLipid();
+    say(`${f.emo} ${f.txt}` + (B.use === 0 ? ' <br>Now the builder needs an <b>order</b>: practise something.' : ''));
+    tryWrap();
+  };
+  foodBox.appendChild(b);
+});
+document.getElementById('bPractice').onclick = () => { B.use++; say('🎸 You practised. The signals that fired tell the builder cell <b>where</b> to wrap.' + (B.mat === 0 ? ' But there is no material yet.' : '')); tryWrap(); };
+document.getElementById('bSleep').onclick = () => { B.sleep++; say('😴 Much building and tidying in the brain happens during sleep. Teenagers need about 8 to 10 hours.'); tryWrap(); };
+document.getElementById('bThc').onclick = () => {
+  B.thc = !B.thc;
+  document.getElementById('bThc').textContent = B.thc ? '✋ Remove THC' : '🚧 THC on the building site';
+  say(B.thc
+    ? '🚧 THC docks on the same CB1 receptors that help steer construction. The builder cells get <b>loud, wrong signals</b>. In animal studies this changed how brain cells mature. In human scans, regular teenage users showed weaker white matter. The wraps here become uneven with gaps.'
+    : 'The building site is quiet again. In real life, some changes may last, which is why the earlier and the more often someone uses, the higher the risk.');
+  drawAxon();
+};
+document.getElementById('bReset').onclick = () => { Object.assign(B, { mat: 0, use: 0, sleep: 0, wraps: 0, thc: false, lipids: [] }); document.getElementById('bThc').textContent = '🚧 THC on the building site'; say('Choose food to deliver building material, then practise and sleep.'); meter(); drawAxon(); drawLipid(); };
+meter(); drawAxon(); drawLipid();
+
+/* ---------- evidence ---------- */
+const EV = [
+  { tag: 'human', s: 3, title: 'Front of the brain thins faster', who: 'Albaugh et al. 2021, JAMA Psychiatry', what: '799 European teenagers were scanned at 14 and again at 19. None had used cannabis at 14.', found: 'Those who started using showed <b>faster thinning of the cortex</b>, mostly in the front (planning, self-control). The more they used, the bigger the change. The areas matched where CB1 receptors are dense. Thinning in the right front was linked to more attention problems.', fair: 'Because the brains looked the same at 14, the changes probably did not come first.' },
+  { tag: 'human', s: 2, title: 'Even one or two times', who: 'Orr et al. 2019, Journal of Neuroscience', what: '46 fourteen-year-olds who had used cannabis only once or twice were compared with carefully matched non-users.', found: 'They had <b>different grey matter volume</b> in memory and emotion areas, in regions with many CB1 receptors. These differences were linked to later anxiety symptoms.', fair: 'Small group. It shows a link, but more studies are needed.' },
+  { tag: 'human', s: 2, title: 'Damaged cables, earlier start = worse', who: 'Zalesky et al. 2012, Brain', what: '59 long-term heavy users and 33 non-users had special scans that show the cables (white matter).', found: 'Users had <b>weaker connections</b> in the memory area (hippocampus) and in the bridge between the two halves of the brain (corpus callosum). <b>The younger they had started, the bigger the damage.</b>', fair: 'Adults who used heavily for years, not occasional users.' },
+  { tag: 'animal', s: 3, title: 'Brain cells grow fewer branches', who: 'Miller et al. 2019, Molecular Psychiatry', what: 'Teenage rats were given THC, a control group was not. Then their brain cells in the front were measured in early adulthood.', found: 'The THC rats&rsquo; nerve cells had <b>fewer, sparser branches</b> and lost their connection points too early. Genes for building cell structure were switched differently, similar to patterns in schizophrenia.', fair: 'Rats are not people, but here THC clearly was the cause.' },
+  { tag: 'human', s: 2, title: 'Lower IQ in adulthood', who: 'Meier et al. 2012, PNAS', what: 'Over 1000 people in New Zealand were followed from birth to age 38.', found: 'People who used cannabis <b>regularly for years and started as teenagers</b> lost several IQ points (about 6 to 8 in the heaviest group). People who started as adults did not show this.', fair: 'Another scientist (Rogeberg 2013) argued poverty could explain part of it. Scientists still discuss this.' },
+  { tag: 'review', s: 2, title: 'Depression and suicidal thoughts', who: 'Gobbi et al. 2019, JAMA Psychiatry', what: 'A meta-analysis that combined 11 studies with over 23,000 young people.', found: 'Teenage cannabis use was linked to a <b>higher risk of depression</b> and of suicidal thoughts and attempts in young adulthood.', fair: 'Combines observational studies. The risk for one person is still moderate, but across many teenagers it adds up.' },
+  { tag: 'human', s: 2, title: 'Strong cannabis and psychosis', who: 'Di Forti et al. 2019, The Lancet Psychiatry', what: 'Patients with a first psychosis in 11 places across Europe were compared with healthy people.', found: 'Daily use of <b>high-THC cannabis</b> went with about <b>five times</b> higher odds of a psychotic disorder. Today&rsquo;s cannabis is often much stronger than in Rodriguez&rsquo;s time.', fair: 'Observational, but the dose pattern makes a causal role likely.' },
+  { tag: 'human', s: 2, title: 'Alcohol does it too', who: 'Squeglia et al. 2015, American Journal of Psychiatry', what: 'Teenagers were scanned before and after they started heavy drinking.', found: 'Heavy drinkers showed <b>faster grey matter loss</b> and <b>slower white matter growth</b>. So this is not only about cannabis.', fair: 'A good design, because brains were scanned before drinking started.' },
+  { tag: 'review', s: 3, title: 'The big picture', who: 'Volkow et al. 2014, New England Journal of Medicine', what: 'A review by the director of the US National Institute on Drug Abuse and colleagues.', found: 'Regular use that starts in adolescence is linked to <b>addiction</b> (about 1 in 6 teenage starters), weaker connections, worse school results and mental health risks. The brain is most vulnerable while it is still developing.', fair: 'A review sums up many studies. It does not add new data.' },
+];
+const TAGS = { human: ['t-human', 'human study'], animal: ['t-animal', 'animal study'], review: ['t-review', 'review / meta-analysis'] };
+const evBox = document.getElementById('evidence');
+EV.forEach(e => {
+  const c = document.createElement('div'); c.className = 'card ev'; c.tabIndex = 0;
+  c.innerHTML = `<span class="tag ${TAGS[e.tag][0]}">${TAGS[e.tag][1]}</span><h3 style="margin-top:6px">${e.title}</h3><div class="note">${e.who}</div>
+    <div class="strength">cause and effect: ${[1, 2, 3].map(k => `<i class="${k <= e.s ? 'f' : ''}"></i>`).join('')} ${['', 'weak', 'medium', 'strong'][e.s]}</div>
+    <div class="more"><p><b>What they did:</b> ${e.what}</p><p><b>What they found:</b> ${e.found}</p><p><b>Fair to say:</b> ${e.fair}</p></div><div class="hint">▼ details</div>`;
+  const tog = () => { c.classList.toggle('open'); c.querySelector('.hint').textContent = c.classList.contains('open') ? '▲ less' : '▼ details'; };
+  c.onclick = tog; c.onkeydown = ev => { if (ev.key === 'Enter') tog(); };
+  evBox.appendChild(c);
+});
+
+/* ---------- quiz ---------- */
+const Q = [
+  ['Your brain is fully developed when you turn 18.', false, 'Rumour. Myelination of the front of the brain goes on until about 25 (Lebel & Beaulieu 2011).'],
+  ['Myelin is mostly made of fat.', true, 'Fact. Dry myelin is about 70 to 80 % lipids. That is why fats in your food are building material.'],
+  ['Eating walnuts protects you from the effects of THC.', false, 'Rumour. Good fats are building material, not a shield. Nothing on this page cancels out a disturbance on the building site.'],
+  ['Practising a skill can change your white matter.', true, 'Fact. Studies with piano players, jugglers and mice showed more or stronger myelin after practice.'],
+  ['In some studies, the earlier people started using cannabis, the bigger the changes in their brain.', true, 'Fact. Zalesky 2012 found that an earlier start went with weaker connections. Meier 2012 found IQ loss mainly in teenage starters.'],
+  ['Because cannabis is legal for adults in Germany, it must be safe for teenagers too.', false, 'Rumour. The law draws the line at 18 exactly because the developing brain is more vulnerable.'],
+  ['Most human studies on cannabis prove cause and effect without any doubt.', false, 'Rumour. Most are observational. Scientists combine them with animal studies and dose patterns to judge the risk.'],
+];
+const quiz = document.getElementById('quiz'); let right = 0, answered = 0;
+Q.forEach(([s, ans, why], i) => {
+  const d = document.createElement('div'); d.className = 'q';
+  d.innerHTML = `<b>${i + 1}. ${s}</b><div class="opts"><button data-v="1">✔ Fact</button><button data-v="0">✘ Rumour</button></div><div class="why">${why}</div>`;
+  d.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (d.classList.contains('done')) return;
+    d.classList.add('done'); answered++;
+    const ok = (b.dataset.v === '1') === ans; if (ok) right++;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) d.querySelector(`button[data-v="${ans ? 1 : 0}"]`).classList.add('right');
+    document.getElementById('score').textContent = `${right} of ${answered} correct`;
+  });
+  quiz.appendChild(d);
+});
+
+/* ---------- draft ---------- */
+const dr = document.getElementById('draft');
+/* ---------- start (deep link #tab=N) ---------- */
+const hm = location.hash.match(/tab=(\d+)/);
+show(hm ? Math.min(+hm[1], pages.length) - 1 : 0);
+try { dr.value = localStorage.getItem('sugarman-brain-draft') || ''; dr.oninput = () => localStorage.setItem('sugarman-brain-draft', dr.value); } catch (e) {}
+</script>
+</body>
+</html>
