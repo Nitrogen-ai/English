@@ -76,3 +76,6 @@ zur Differenzierung).
 - Push aus diesem Environment schlägt an der fehlenden Git-Keychain-
   Authentifizierung fehl — der Nutzer stößt `git push` selbst an
   (`! git -C /Users/poremski/Schule/English push origin main`).
+
+## Sprachregel: Lernen statt Arbeit
+Bei Schülerinnen und Schülern nie „Arbeit“, „arbeiten“, „Arbeitsauftrag“, „Arbeitsblatt“ o. Ä. schreiben, sondern stets „lernen“, „Lernauftrag“, „Lernleistung“, „Lernfortschritte“, „Lernmaterial“ usw. (Nutzerwunsch, 21.12.2026). Gilt für alle Texte an oder über Lernende: Anschreiben, Lernpfade, Aufgabenblätter, Formulare, Feedback-Mails.
