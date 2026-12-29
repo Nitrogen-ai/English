@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buffer: your questions, your practice · Year 9</title>
+<style>
+  :root { --bg: #0e1626; --card: rgba(255,255,255,.075); --line: rgba(255,255,255,.16); --ink: #f3f6ff; --soft: #b9c3dc;
+          --acc: #b8323f; --gold: #ffc145; --green: #2fb37a; --red: #e2574c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #4a1a24 0%, var(--bg) 62%, #070b14 100%); color: var(--ink);
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; } a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 20px; z-index: 3; }
+  header .ph { font-weight: 800; font-size: 1.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .tm { background: var(--acc); border-radius: 999px; padding: 3px 12px; font-weight: 800; white-space: nowrap; }
+  header .grow { flex: 1; } header .clock { color: var(--soft); font-size: .95rem; white-space: nowrap; } header .clock b { color: var(--gold); }
+  .tbtn { border: 0; background: var(--card); border-radius: 10px; padding: 7px 11px; font-weight: 700; white-space: nowrap; }
+  .tbtn:hover { background: rgba(255,255,255,.17); } .tbtn.on { background: var(--green); }
+  main { overflow: hidden; position: fixed; top: 58px; bottom: 78px; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; padding: 8px 2.6vw; }
+  .slide { display: none; width: min(1560px, 100%); margin: auto 0; padding: 4px; }
+  .meas .sum .box, .meas .f .a { display: block !important; }
+  .slide.on { display: block; animation: fade .3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 2vw; align-items: start; }
+  h1 { font-size: clamp(2rem, 4.4vw, 3.9rem); line-height: 1.08; } h1 + .lead { margin-bottom: 1.6vh; }
+  h2 { font-size: clamp(1.5rem, 2.9vw, 2.6rem); margin-bottom: 1.2vh; line-height: 1.12; }
+  .lead { font-size: clamp(1.05rem, 1.7vw, 1.5rem); color: var(--soft); margin-top: .8vh; }
+  .ref { color: var(--gold); font-weight: 800; font-size: clamp(.95rem, 1.35vw, 1.2rem); margin-bottom: .4vh; }
+  .rule { display: flex; gap: .8vw; align-items: flex-start; font-size: clamp(1.05rem, 1.75vw, 1.6rem); margin: .9vh 0; line-height: 1.3; }
+  .rule .i { width: 1.5em; text-align: center; flex: none; }
+  .q { background: var(--card); border-left: 6px solid var(--gold); border-radius: 12px; padding: 1.5vh 1.3vw; margin: 1.1vh 0; font-size: clamp(1.15rem, 2vw, 1.85rem); }
+  .text { background: #fffdf3; color: #1d1a10; border-radius: 12px; padding: 1.4vh 1.3vw; margin: .8vh 0; font-size: clamp(1rem, 1.32vw, 1.35rem); line-height: 1.42; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 12px; padding: 10px 17px; font-weight: 800; font-size: clamp(.95rem, 1.35vw, 1.2rem); text-decoration: none; background: var(--card); }
+  .btn.acc { background: var(--acc); } .btn.gold { background: var(--gold); color: #241800; } .btn.green { background: var(--green); color: #04150d; } .btn:hover { filter: brightness(1.14); }
+  .row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 1.3vh; align-items: center; }
+  /* reveal rows: question left, answer appears on click */
+  .rev { display: grid; gap: 7px; margin-top: 1.1vh; }
+  .rv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: .85vh 1vw;
+        font-size: clamp(.98rem, 1.45vw, 1.35rem); line-height: 1.3; }
+  .rv .a { visibility: hidden; color: #9ff0c9; font-weight: 700; } .rv.on .a { visibility: visible; } .rv:not(.on) .k::after { content: " ▸"; color: var(--gold); }
+  .side { display: grid; gap: 1.2vh; }
+  .timer { text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.2vh 1vw; }
+  .timer .t { font-size: clamp(3rem, 7.4vw, 6.6rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .timer .t.end { color: var(--red); animation: pulse 1s infinite; } @keyframes pulse { 50% { opacity: .35; } }
+  .timer .bar { height: 9px; background: rgba(255,255,255,.12); border-radius: 6px; margin: 1vh 0; overflow: hidden; } .timer .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); }
+  .timer .row { justify-content: center; margin-top: 0; gap: 6px; } .timer .btn { padding: 7px 12px; font-size: 1rem; }
+  .timer .lab { color: var(--soft); font-weight: 700; margin-bottom: .4vh; }
+  .fast { background: rgba(255,193,69,.1); border: 2px dashed var(--gold); border-radius: 16px; padding: 1.1vh 1vw; }
+  .fast h3 { color: var(--gold); font-size: clamp(1rem, 1.45vw, 1.3rem); margin-bottom: .5vh; }
+  .fast .f { display: block; width: 100%; text-align: left; border: 0; background: rgba(255,255,255,.06); border-radius: 10px; padding: .8vh .8vw; margin-top: .6vh; font-size: clamp(.95rem, 1.3vw, 1.2rem); line-height: 1.3; }
+  .fast .f .a { display: none; color: #9ff0c9; font-weight: 700; margin-top: .4vh; } .fast .f.on .a { display: block; } .fast button.f:not(.on)::after { content: " ▸ check"; color: var(--gold); font-weight: 700; }
+  .fast h3 { cursor: pointer; } .fast.shut .f { display: none; } .fast.shut h3::after { content: ' ▸'; }
+  .sum { margin-top: 1.4vh; } .sum .box { display: none; border: 2px solid var(--green); background: rgba(47,179,122,.13); border-radius: 14px; padding: 1.1vh 1.1vw; margin-top: .9vh; font-size: clamp(1.02rem, 1.55vw, 1.42rem); line-height: 1.38; }
+  .sum.on .box { display: block; } .sum li { margin-left: 1.2em; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-top: 1vh; }
+  .w { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 8px 11px; text-align: left; } .w b { display: block; font-size: clamp(1rem, 1.4vw, 1.25rem); } .w small { color: #9ff0c9; font-size: clamp(.9rem, 1.15vw, 1.05rem); visibility: hidden; } .w.on small { visibility: visible; }
+  table.t { border-collapse: collapse; width: 100%; margin-top: 1vh; font-size: clamp(1rem, 1.5vw, 1.38rem); } table.t th, table.t td { border: 1px solid var(--line); padding: .8vh .8vw; text-align: left; vertical-align: top; } table.t th { color: var(--gold); background: var(--card); }
+  .goal { display: inline-block; background: var(--green); color: #04150d; font-weight: 800; border-radius: 12px; padding: 1vh 1.1vw; margin-top: 1.4vh; font-size: clamp(1.05rem, 1.6vw, 1.45rem); }
+  .turn { text-align: center; font-weight: 800; font-size: clamp(1.2rem, 2vw, 1.8rem); color: var(--gold); }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; height: 78px; padding: 8px 20px 12px; z-index: 3; }
+  .tl { display: flex; height: 100%; gap: 3px; } .tl button { border: 0; border-radius: 10px; background: var(--card); font-size: .78rem; line-height: 1.15; padding: 4px; overflow: hidden; text-align: center; min-width: 0; }
+  .tl button b { display: block; font-size: .84rem; } .tl button.on { background: var(--acc); } .tl button.past { opacity: .55; } .tl .sep { flex: 0 0 70px; border: 2px dashed var(--line); background: transparent; } .tl .sep.on { background: var(--green); }
+  #notes { position: fixed; right: 16px; bottom: 88px; width: min(540px, 92vw); max-height: 64vh; overflow: auto; background: #fffbea; color: #2a2100; border-radius: 14px; padding: 14px 16px; z-index: 5; box-shadow: 0 12px 40px rgba(0,0,0,.5); font-size: .98rem; line-height: 1.42; display: none; }
+  #notes.on { display: block; } #notes h4 { margin-bottom: 6px; } #notes p + p { margin-top: 6px; }
+  .help { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #16213a; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; z-index: 6; display: none; line-height: 1.8; } .help.on { display: block; }
+  kbd { background: rgba(255,255,255,.16); border-radius: 6px; padding: 1px 7px; font-family: inherit; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .rv { grid-template-columns: 1fr; } header .clock, header .ph { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, .timer .t.end { animation: none !important; } }
+</style>
+</head>
+<body>
+<header><span class="tm" id="hTime"></span><span class="ph" id="hPhase"></span><span class="grow"></span><span class="clock" id="clock"></span>
+  <button class="tbtn" id="bClock" type="button" title="Start the clock for this session (minute 0)">⏱ Start session</button>
+  <button class="tbtn" id="bNotes" type="button" title="Notes for the teacher (N)">📝 Notes</button>
+  <button class="tbtn" id="bFull" type="button" title="Full screen (F)" aria-label="Full screen">⛶</button>
+  <button class="tbtn" id="bHelp" type="button" title="Keys (?)" aria-label="Keys">?</button></header>
+<main id="main"><section class="slide"><h1>Close the gaps</h1><p class="lead">Three quick votes show us what to practise today.</p><div class="row"><a class="btn gold" data-q="1">🗳 Vote 1</a><a class="btn gold" data-q="2">🗳 Vote 2</a><a class="btn gold" data-q="3">🗳 Vote 3</a></div></section>
+<section class="slide"><div class="cols"><div><h2>Choose your first station</h2><div class="rule"><span class="i">A</span><span><b>Words:</b> play vocab taboo with the words of Unit 3. No German.</span></div><div class="rule"><span class="i">B</span><span><b>Tenses:</b> do Workbook p. 56 or More practice p. 174.</span></div><div class="rule"><span class="i">C</span><span><b>Writing:</b> improve two sentences of your letter with your teacher.</span></div></div><div class="side"><div class="timer" data-sec="780" data-label="⏱ Learning time"></div><div class="fast"><h3>⚡ Finished early?</h3><button class="f" type="button">Explain without the word itself: <i>applicant, punctual, commute, survey</i><span class="a">e.g. applicant: a person who wants to get a job</span></button><button class="f" type="button">Write a sentence with <i>by</i>, <i>at</i> and a timetable verb.<span class="a">By 7, I'll have … / At 8, I'll be … / School starts at …</span></button></div></div></div></section>
+<section class="slide"><div class="cols"><div><h2>Change stations</h2><div class="rule"><span class="i">🔁</span><span>Go to another station. Choose the one that helps you most.</span></div><div class="rule"><span class="i">❓</span><span>Write one question for the class on the board.</span></div></div><div class="side"><div class="timer" data-sec="780" data-label="⏱ Learning time"></div><div class="fast"><h3>⚡ Finished early?</h3><button class="f" type="button">Make a mini test with three questions for your partner.<span class="a">Include one word, one tense and one polite phrase.</span></button><button class="f" type="button">Turn into nouns: <i>important, able, dark, equal</i><span class="a">importance, ability, darkness, equality</span></button></div></div></div></section>
+<section class="slide"><h2>Your questions</h2><div class="rev"><button class="rv" type="button"><span class="k">How do I correct a mistake?</span><span class="a">Cross it out once, write the new answer clearly next to it.</span></button><button class="rv" type="button"><span class="k">What if I don't know a heading or a word?</span><span class="a">Never leave it empty. Make your best guess.</span></button><button class="rv" type="button"><span class="k">How do I plan my time?</span><span class="a">Leave the bigger part for writing and five minutes for checking.</span></button><button class="rv" type="button"><span class="k">What do I check at the end?</span><span class="a">verbs, linking words, formal style, name on every sheet</span></button></div><div class="row"><button class="btn" type="button" data-all>👁 Show / hide all</button></div></section>
+<section class="slide"><h2>Final check</h2><div class="rule"><span class="i">🗳</span><span>Cards up for the final round.</span></div><div class="row"><a class="btn gold" data-q="4">🗳 Vote 4</a><a class="btn gold" data-q="5">🗳 Vote 5</a><a class="btn gold" data-q="6">🗳 Vote 6</a><a class="btn gold" data-q="7">🗳 Vote 7</a><a class="btn gold" data-q="8">🗳 Vote 8</a></div><div class="goal">🎯 I know exactly what to practise.</div></section></main>
+<footer><div class="tl" id="tl"></div></footer>
+<div id="notes"></div>
+<div class="help" id="help"><b>Keys</b><br><kbd>←</kbd> <kbd>→</kbd> previous / next · <kbd>Space</kbd> start / pause clock · <kbd>+</kbd> <kbd>-</kbd> one minute more / less · <kbd>R</kbd> reset clock<br>
+  <kbd>A</kbd> reveal all answers on the slide · <kbd>S</kbd> sum up · <kbd>N</kbd> teacher notes · <kbd>F</kbd> full screen</div>
+<script type="application/json" id="data">{"id": "y9u3-09", "live": "live-votes.html", "listen": {}, "phases": [{"s": 1, "a": 0, "e": 8, "short": "Lead-in", "title": "Where are the gaps?", "de": "Einstieg: Diagnose", "notes": ["Puffersitzung: Offenes aus den Sitzungen 01 bis 08 hat Vorrang. Votes 1 bis 3 zeigen, welche Station wichtig ist."]}, {"s": 1, "a": 8, "e": 23, "short": "Station 1", "title": "Choose your first station", "de": "Stationen, Runde 1", "notes": ["Freie Wahl nach Diagnose. Lehrperson bleibt bei Station C (Schreiben) und gibt kurze Einzelrückmeldungen."]}, {"s": 1, "a": 23, "e": 38, "short": "Station 2", "title": "Change stations", "de": "Stationen, Runde 2", "notes": ["Wechsel. Wer bei A war, geht jetzt zu B oder C."]}, {"s": 1, "a": 38, "e": 50, "short": "Questions", "title": "Your questions", "de": "Fragen klären", "notes": ["Fragen an der Tafel gemeinsam klären. Ablauf der Klassenarbeit nennen: Hören, Lesen, Schreiben, sauberes Verbessern."]}, {"s": 1, "a": 50, "e": 60, "short": "Check", "title": "Final check", "de": "Abschluss mit Live votes", "notes": ["Fragen 4 bis 8. Danach Mut machen und den letzten Übungsschritt für zu Hause wählen lassen."]}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), $ = id => document.getElementById(id);
+const slides = [...document.querySelectorAll(".slide")]; let cur = 0;
+document.querySelectorAll("[data-q]").forEach(a => { a.href = D.live + "#q=" + a.dataset.q; a.target = "live-" + D.id; a.rel = "noopener"; });
+
+/* voice: words, listening texts (two voices) */
+let voices = []; const pick = () => { const v = speechSynthesis.getVoices(); voices = v.filter(x => /en-GB/i.test(x.lang)); if (voices.length < 2) voices = voices.concat(v.filter(x => /^en/i.test(x.lang) && !voices.includes(x))); };
+const canSpeak = "speechSynthesis" in window; if (canSpeak) { pick(); speechSynthesis.onvoiceschanged = pick; }
+function say(t, who = 0, rate = .88) { if (!canSpeak) return; const u = new SpeechSynthesisUtterance(t); const v = voices[who % Math.max(1, voices.length)]; if (v) u.voice = v; u.lang = v ? v.lang : "en-GB"; u.rate = rate; u.pitch = who % 2 ? 1.15 : .95; speechSynthesis.speak(u); return u; }
+document.querySelectorAll(".w").forEach(b => b.onclick = () => { if (canSpeak) speechSynthesis.cancel(); b.classList.toggle("on"); if (b.classList.contains("on")) say(b.dataset.say); });
+document.querySelectorAll("[data-listen]").forEach(b => b.onclick = () => { if (!canSpeak) return; if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = b.dataset.label; return; }
+  const L = D.listen[b.dataset.listen], names = [...new Set(L.map(x => x[0]))]; b.textContent = "⏹ Stop"; let last; L.forEach(([n, t]) => last = say(t, names.indexOf(n), .9)); if (last) last.onend = () => b.textContent = b.dataset.label; });
+
+/* reveal */
+document.querySelectorAll(".fast h3").forEach(h => { h.tabIndex = 0; h.setAttribute("role", "button"); h.title = "Show / hide these tasks"; h.onclick = () => h.parentElement.classList.toggle("shut"); h.onkeydown = e => { if (e.key === "Enter") h.click(); }; });
+document.querySelectorAll(".rv, button.f").forEach(b => b.onclick = () => b.classList.toggle("on"));
+document.querySelectorAll(".sum > .btn").forEach(b => b.onclick = () => b.parentElement.classList.toggle("on"));
+const all = s => { const r = [...s.querySelectorAll(".rv, .w")], on = r.some(x => !x.classList.contains("on")); r.forEach(x => x.classList.toggle("on", on)); };
+document.querySelectorAll("[data-all]").forEach(b => b.onclick = () => all(b.closest(".slide")));
+
+/* fit: text as large as possible, but never under the time line, measured with everything revealed (so nothing jumps) */
+const zooms = new Map();
+function fit(s = slides[cur]) { const H = $("main").clientHeight - 14, W = $("main").clientWidth, ok = z => { s.style.zoom = z; const r = s.getBoundingClientRect(); return s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth + 1 && r.height <= H && r.width <= W; };
+  s.classList.add("meas"); let z = 1.3; while (!ok(z) && z > .55) z = Math.round((z - .05) * 100) / 100; s.classList.remove("meas"); zooms.set(s, z); }
+addEventListener("resize", () => fit());
+
+/* bells */
+let AC = null; function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; }
+function tone(f, t, d, v) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .05); }
+function bell(n = 1) { ac(); for (let i = 0; i < n; i++) { const t = AC.currentTime + .05 + i * .45; tone(1318.5, t, 1.6, .16); tone(1975.5, t, 1.1, .07); } }
+
+/* clocks: adjustable, optional partner rounds (A/B change with a bell) */
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, timers = [];
+document.querySelectorAll(".timer").forEach(el => {
+  const sec = +el.dataset.sec, R = el.dataset.rounds ? el.dataset.rounds.split(",").map(Number) : null; // rounds, seconds per turn
+  const T = { el, base: sec, total: sec, left: sec, run: false, last: 0, turn: 0 };
+  el.innerHTML = `<div class="lab">${el.dataset.label || "⏱ Learning time"}</div>${R ? '<div class="turn"></div>' : ""}<div class="t">${fmt(sec)}</div><div class="bar"><i></i></div><div class="row">
+    <button class="btn" data-m="-60" type="button" aria-label="one minute less">−1′</button><button class="btn acc" data-go type="button">▶ Start</button><button class="btn" data-m="60" type="button" aria-label="one minute more">+1′</button><button class="btn" data-rs type="button" aria-label="reset">↺</button></div>`;
+  const go = el.querySelector("[data-go]"), tn = el.querySelector(".turn");
+  const turns = R ? R[0] * 2 : 0;
+  const tdraw = () => { if (tn) tn.textContent = T.turn >= turns ? "All rounds done" : `Round ${Math.floor(T.turn / 2) + 1} of ${R[0]} · partner ${T.turn % 2 ? "B" : "A"} talks`; };
+  T.draw = () => { const t = el.querySelector(".t"); t.textContent = fmt(T.left); t.classList.toggle("end", T.left <= 0); el.querySelector(".bar i").style.width = 100 * (1 - T.left / T.total) + "%"; go.textContent = T.run ? "⏸ Pause" : "▶ Start"; tdraw(); };
+  T.toggle = () => { ac(); if (!T.run && T.left <= 0) { T.left = T.total; T.turn = 0; } T.run = !T.run; T.last = performance.now(); T.draw(); };
+  T.reset = () => { T.run = false; T.total = T.left = T.base; T.turn = 0; T.draw(); };
+  T.add = s => { T.left = Math.max(R ? 15 : 30, T.left + s); if (!T.run) T.total = T.left; else T.total = Math.max(T.total, T.left); T.draw(); };
+  T.done = () => { if (R && ++T.turn < turns) { T.left = T.total; bell(T.turn % 2 ? 1 : 2); } else { T.left = 0; T.run = false; bell(3); } };
+  go.onclick = T.toggle; el.querySelector("[data-rs]").onclick = T.reset; el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => T.add(+b.dataset.m)); T.draw(); timers.push(T);
+});
+setInterval(() => { const now = performance.now(); timers.forEach(T => { if (!T.run) return; T.left -= (now - T.last) / 1000; T.last = now; if (T.left <= 0) T.done(); T.draw(); }); clockTick(); }, 200);
+
+/* timeline, notes, session clock */
+const two = D.phases.some(p => p.s === 2), lab = p => p.s ? `${two ? "part " + p.s + " · " : ""}${p.a}–${p.e}′` : "break";
+$("tl").innerHTML = D.phases.map((p, i) => p.s ? `<button type="button" data-i="${i}" style="flex:${p.e - p.a}" title="${p.title}"><b>${lab(p)}</b>${p.short}</button>` : `<button type="button" class="sep" data-i="${i}"><b>🍽</b>lunch</button>`).join("");
+document.querySelectorAll("#tl button").forEach(b => b.onclick = () => go(+b.dataset.i));
+function go(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); slides.forEach((s, j) => s.classList.toggle("on", j === cur)); fit(); const p = D.phases[cur];
+  if (canSpeak) speechSynthesis.cancel(); $("hTime").textContent = p.s ? lab(p) : "🍽"; $("hPhase").textContent = p.title;
+  document.querySelectorAll("#tl button").forEach((b, j) => { b.classList.toggle("on", j === cur); b.classList.toggle("past", j < cur); });
+  $("notes").innerHTML = `<h4>📝 ${lab(p)} ${p.de}</h4>` + p.notes.map(t => `<p>${t}</p>`).join(""); history.replaceState(null, "", "#" + (cur + 1)); clockTick(); }
+const tog = (a, b) => { $(a).classList.toggle("on"); if (b) $(b).classList.toggle("on"); };
+$("bNotes").onclick = () => tog("notes", "bNotes"); $("bHelp").onclick = () => tog("help");
+$("bFull").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+document.addEventListener("keydown", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return; const s = slides[cur], T = timers.find(t => s.contains(t.el)), k = e.key;
+  if (k === "ArrowRight" || k === "PageDown") go(cur + 1); else if (k === "ArrowLeft" || k === "PageUp") go(cur - 1);
+  else if (k === " ") { e.preventDefault(); document.activeElement.blur(); if (T) T.toggle(); } else if (k === "+" && T) T.add(60); else if (k === "-" && T) T.add(-60); else if (/^r$/i.test(k) && T) T.reset();
+  else if (/^a$/i.test(k)) all(s); else if (/^s$/i.test(k)) s.querySelectorAll(".sum").forEach(x => x.classList.toggle("on"));
+  else if (/^n$/i.test(k)) tog("notes", "bNotes"); else if (/^f$/i.test(k)) $("bFull").click(); else if (k === "?") tog("help"); else if (k === "Escape") ["help", "notes", "bNotes"].forEach(x => $(x).classList.remove("on")); });
+const KEY = "mod-start-" + D.id; let start = +sessionStorage.getItem(KEY) || 0;
+$("bClock").onclick = () => { start = start ? 0 : Date.now(); start ? sessionStorage.setItem(KEY, start) : sessionStorage.removeItem(KEY); clockTick(); };
+function clockTick() { $("bClock").textContent = start ? "⏱ Stop" : "⏱ Start session"; if (!start) { $("clock").textContent = ""; return; } const m = (Date.now() - start) / 60000, p = D.phases[cur];
+  if (!p.s) { $("clock").innerHTML = `break: <b>${Math.floor(m)}</b> min`; return; } const len = Math.max(...D.phases.filter(x => x.s === p.s).map(x => x.e));
+  $("clock").innerHTML = `minute <b>${Math.floor(m)}</b> of ${len} · ${m < p.a ? "ahead of plan" : m > p.e ? Math.ceil(m - p.e) + "′ behind plan" : "on time"}`; }
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
