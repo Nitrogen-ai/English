@@ -126,6 +126,23 @@
     .sub { font-size: 1rem; }
   }
 </style>
+<style>
+  .lz { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .lz .digits { font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 5.2ch; text-align: center; background: none; padding: 2px 4px; }
+  .lz .go2 { background: linear-gradient(45deg, var(--a), var(--b)); color: #fff; min-width: 96px; }
+  .lz .fastb { background: #fff3d6; color: #6b4700; }
+  .lz a { text-decoration: none; background: var(--tint); color: var(--ink); border-radius: 10px; padding: 9px 14px; font-weight: 700; white-space: nowrap; }
+  .lz .over { color: var(--no); }
+  .lzp { position: fixed; right: 26px; bottom: 84px; z-index: 20; width: min(560px, calc(100vw - 40px)); max-height: 70vh; overflow: auto; background: #fff; border: 3px dashed #e0a21b; border-radius: 16px; padding: 16px 18px; box-shadow: 0 14px 34px rgba(0,0,0,.25); }
+  .lzp[hidden] { display: none; }
+  .lzp h2 { font-size: 1.3rem; margin-bottom: 8px; }
+  .lzp button.t { display: block; width: 100%; text-align: left; border: 0; border-radius: 10px; background: #fff8e6; padding: 11px 13px; margin-top: 8px; font-size: 1.12rem; line-height: 1.35; cursor: pointer; }
+  .lzp .s { display: none; margin-top: 6px; color: #17704f; font-weight: 700; }
+  .lzp .open .s { display: block; }
+  .lzbig { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(255,255,255,.97); border: 0; font-size: min(34vw, 60vh); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--b); cursor: pointer; }
+  .lzbig[hidden] { display: none; }
+  @media (max-width: 1100px) { footer { flex-wrap: wrap; } .lz { order: 3; width: 100%; } }
+</style>
 </head>
 <body>
 <div class="shell">
@@ -354,6 +371,45 @@ document.addEventListener("keydown", e => {
 const hash = location.hash.slice(1);
 const fromHash = navBtns.findIndex(b => slug(b.textContent) === hash);
 go(fromHash >= 0 ? fromHash : 0);
+</script>
+<script>
+(() => {
+  const D = {"pages": {"*": [5, [["Cover the cards. How many words can you write from memory?", "Check the spelling with the cards."], ["Use three of the words in one funny sentence.", "e.g. A foreign interpreter ate home-made jam."]]], "Start": [3, [["Write a list: five jobs that students can do in your town.", "e.g. pick up litter, read to children, walk dogs"], ["Which job would you never choose? Say why.", "e.g. I'd never clean windows because I don't like high places."]]], "Ex 1": [5, [["Think of a fourth project. Write a sign-up sheet.", "e.g. Cooking club: Tuesday, room 12. Sign up here."], ["Which project is best for your teacher? Why?", "e.g. Gardening, because they like fresh air."]]], "Ex 2a": [6, [["Write two true sentences and one false sentence about the story.", "e.g. Sunita wants to teach sports. (false)"], ["Which friend would you like to work with? Say why.", "e.g. Noah, because gardening is fun."]]], "Ex 2b": [9, [["Write Lily's diary for this day (4 sentences).", "e.g. Everybody was so excited. I wasn't."], ["Find other words for \u003ci>happy\u003c/i> and \u003ci>unhappy\u003c/i>.", "happy: glad, excited / unhappy: sad, disappointed"]]], "Ex 3": [6, [["Write about two people in your family.", "e.g. My sister is going to teach IT skills because she loves computers."], ["What do you need for your project? Make a list.", "e.g. gloves, old clothes, water, a hat"]]], "Cultures": [4, [["Is community service a good idea for our school? Write two sentences.", "e.g. I think it's a good idea because we can meet new people."], ["Write two questions for a British student about community service.", "e.g. How often do you help?"]]], "Jigsaw a (A–B)": [11, [["Explain two new words from your text in English.", "e.g. generation: all the people who are about the same age"], ["Write a quiz question about your text.", "e.g. Who can be a learning buddy?"]]], "Jigsaw a (C–D)": [11, [["Explain two new words from your text in English.", "e.g. home-made: made at home, not in a shop"], ["Write a quiz question about your text.", "e.g. How much does each student pay on a no-uniform day?"]]], "Jigsaw b–c": [11, [["Which two projects can you do \u003cb>together\u003c/b>? Explain.", "e.g. B and D: we can sell jam from the garden."], ["Make a true or false quiz for your team (3 sentences).", "e.g. An interpreter helps with gardening. (false)"]]], "Quick check": [4, [["Write one more question for the quick check.", "e.g. What does \u003ci>sigh\u003c/i> tell you about a person?"], ["Do the early finisher on textbook p. 208, exercise 1.", "Check with a partner."]]]}, "links": [["Live votes 02", "🗳 Live votes 02", "../S02-The-right-group-for-Lily/live-votes.html", ["Ex 1", "Ex 2a", "Ex 2b", "Ex 3", "Start", "Story words"]], ["Live votes 02", "🎬 Moderation", "../S02-The-right-group-for-Lily/", ["Ex 1", "Ex 2a", "Ex 2b", "Ex 3", "Start", "Story words"]], ["Live votes 03", "🗳 Live votes 03", "../S03-Community-service-jigsaw/live-votes.html", ["Background file words", "Cultures", "Jigsaw a (A–B)", "Jigsaw a (C–D)", "Jigsaw b–c", "Quick check"]], ["Live votes 03", "🎬 Moderation", "../S03-Community-service-jigsaw/", ["Background file words", "Cultures", "Jigsaw a (A–B)", "Jigsaw a (C–D)", "Jigsaw b–c", "Quick check"]]]};
+  const foot = document.querySelector("footer"), pos = document.getElementById("pos"), nav = [...document.querySelectorAll("nav button")];
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; if (t === "button") e.type = "button"; return e; };
+  const bar = el("div", "lz"), dig = el("button", "digits"), minus = el("button", "", "−1′"), start = el("button", "go2"), plus = el("button", "", "+1′"), reset = el("button", "", "↺"), fast = el("button", "fastb", "⚡ Finished early?"), links = el("span");
+  dig.title = "Show the clock on the full screen"; minus.setAttribute("aria-label", "one minute less"); plus.setAttribute("aria-label", "one minute more"); reset.setAttribute("aria-label", "reset clock"); links.style.display = "contents";
+  bar.append(minus, dig, plus, start, reset, fast, links); pos.after(bar);
+  const pan = el("div", "lzp"), big = el("button", "lzbig"); pan.hidden = big.hidden = true; document.body.append(pan, big);
+  let page = -1, left = 0, end = 0, tick = 0, rung = false;
+  const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const cfg = i => D.pages[nav[i].textContent.trim()] || D.pages["*"];
+  const draw = () => { dig.textContent = big.textContent = fmt(left); dig.classList.toggle("over", left === 0); start.textContent = tick ? "⏸ Pause" : "▶ Start"; };
+  const stop = () => { clearInterval(tick); tick = 0; };
+  const bell = () => { try { const c = new AudioContext(); [0, .35, .7].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t + .3); o.start(c.currentTime + t); o.stop(c.currentTime + t + .3); }); } catch (e) {} };
+  start.onclick = () => {
+    if (tick) { stop(); draw(); return; }
+    if (!left) left = cfg(page)[0] * 60;
+    end = Date.now() + left * 1000;
+    tick = setInterval(() => { left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (!left) { stop(); bell(); } draw(); }, 200); draw();
+  };
+  const add = s => { left = Math.max(0, left + s); end += s * 1000; if (tick && !left) stop(); draw(); };
+  minus.onclick = () => add(-60); plus.onclick = () => add(60);
+  reset.onclick = () => { stop(); left = cfg(page)[0] * 60; draw(); };
+  dig.onclick = () => { big.hidden = false; }; big.onclick = () => { big.hidden = true; };
+  fast.onclick = () => { pan.hidden = !pan.hidden; };
+  const show = () => {
+    const i = nav.findIndex(b => b.classList.contains("on")); if (i < 0 || i === page) return;
+    page = i; const [, tasks] = cfg(i), name = nav[i].textContent.trim();
+    if (!tick) left = cfg(i)[0] * 60;   // eine laufende Uhr läuft beim Umblättern weiter
+    pan.hidden = true; pan.replaceChildren(el("h2", "", "⚡ Finished early?"));
+    tasks.forEach(([q, a]) => { const b = el("button", "t", q + '<span class="s">' + a + "</span>"); b.onclick = () => b.classList.toggle("open"); pan.append(b); });
+    links.replaceChildren(...D.links.filter(l => !l[3] || l[3].includes(name)).map(([, t, u]) => { const a = el("a", "", t); a.href = u; a.target = "_blank"; a.rel = "noopener"; return a; }));
+    draw();
+  };
+  new MutationObserver(show).observe(document.querySelector("nav"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  show();
+})();
 </script>
 </body>
 </html>
